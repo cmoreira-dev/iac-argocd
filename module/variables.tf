@@ -61,3 +61,20 @@ variable "adopt_applicationsets" {
   type        = set(string)
   default     = []
 }
+
+variable "appprojects" {
+  description = "AppProject manifests (YAML strings) keyed by metadata.name. Each is applied with server-side apply."
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition     = alltrue([for k, v in var.appprojects : yamldecode(v).metadata.name == k && yamldecode(v).kind == "AppProject"])
+    error_message = "Each value must be an AppProject whose metadata.name equals its key."
+  }
+}
+
+variable "adopt_appprojects" {
+  description = "Keys of var.appprojects that already exist in the cluster and must be imported, not created. Empty it after the first apply."
+  type        = set(string)
+  default     = []
+}
