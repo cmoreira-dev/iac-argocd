@@ -44,3 +44,20 @@ variable "values" {
   type        = list(string)
   default     = []
 }
+
+variable "applicationsets" {
+  description = "ApplicationSet manifests (YAML strings) keyed by metadata.name. Each is applied with server-side apply."
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition     = alltrue([for k, v in var.applicationsets : yamldecode(v).metadata.name == k && yamldecode(v).kind == "ApplicationSet"])
+    error_message = "Each value must be an ApplicationSet whose metadata.name equals its key."
+  }
+}
+
+variable "adopt_applicationsets" {
+  description = "Keys of var.applicationsets that already exist in the cluster and must be imported, not created. Empty it after the first apply."
+  type        = set(string)
+  default     = []
+}
