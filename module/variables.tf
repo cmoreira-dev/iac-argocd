@@ -95,3 +95,22 @@ variable "namespace_pod_security" {
     error_message = "Must be privileged, baseline or restricted."
   }
 }
+
+variable "project_guard" {
+  description = <<-EOT
+    Admission policy that ties the project of an Application to the parent that rendered it: an Application whose
+    Argo CD tracking id starts with "<parent_prefix><x>" must use the project "<project_prefix><x>". null disables it.
+    enforce = false only audits and warns.
+  EOT
+  type = object({
+    parent_prefix  = string
+    project_prefix = string
+    enforce        = optional(bool, true)
+  })
+  default = null
+
+  validation {
+    condition     = var.project_guard == null || (length(var.project_guard.parent_prefix) > 0 && length(var.project_guard.project_prefix) > 0)
+    error_message = "parent_prefix and project_prefix must not be empty."
+  }
+}

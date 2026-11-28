@@ -6,7 +6,7 @@ Consumed through Terragrunt, one unit per cluster:
 
 ```hcl
 terraform {
-  source = "git::https://github.com/cmoreira-dev/iac-argocd.git//module?ref=v0.4.0"
+  source = "git::https://github.com/cmoreira-dev/iac-argocd.git//module?ref=v0.5.0"
 }
 
 inputs = {

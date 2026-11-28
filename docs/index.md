@@ -14,6 +14,7 @@ Argo CD installed and owned as a single `helm_release`.
 | `adopt_applicationsets` | Names in `applicationsets` that already exist and are imported, not created; empty it after the first apply |
 | `appprojects` | AppProject manifests (YAML) keyed by name: what each Application may deploy |
 | `namespaces`, `namespace_pod_security` | Namespaces created for apps whose project allows no cluster-scoped kind (PSA `restricted` by default; `prevent_destroy`) |
+| `project_guard` | ValidatingAdmissionPolicy: an Application rendered by a parent named `<parent_prefix><x>` (Argo CD tracking id) must use the project `<project_prefix><x>`. Without it, a parent can name any project, including one that allows everything |
 | `adopt_appprojects` | Names in `appprojects` that already exist (for example `default`) and are imported; empty it after the first apply |
 
 ## Rules
