@@ -12,11 +12,14 @@ Argo CD installed and owned as a single `helm_release`.
 | `release_name`, `namespace`, `repository`, `chart` | Defaults match the upstream chart |
 | `applicationsets` | ApplicationSet manifests (YAML) keyed by name: the root of the app-of-apps |
 | `adopt_applicationsets` | Names in `applicationsets` that already exist and are imported, not created; empty it after the first apply |
+| `appprojects` | AppProject manifests (YAML) keyed by name: what each Application may deploy |
+| `adopt_appprojects` | Names in `appprojects` that already exist (for example `default`) and are imported; empty it after the first apply |
 
 ## Rules
 
 - The namespace must already exist; the module sets `create_namespace = false`.
-- Nothing else may manage the release, nor the ApplicationSets (an Argo Application managing them would be circular).
+- Nothing else may manage the release, the ApplicationSets or the AppProjects (an Argo Application managing them would be
+  circular, and a project an Application can edit does not restrict it).
 - Keep secrets out of `values`: reference a Kubernetes Secret (for example one an external secrets
   operator syncs).
 - The `provider "helm"` block is declared in the module because a Terragrunt account generates a
@@ -34,3 +37,8 @@ provider does not fill `repository` and `values` on import, so the first apply r
 Add its name to `adopt_applicationsets`. On import the provider shows the whole `manifest` as added,
 so prove the real change with a server-side diff before applying:
 `kubectl diff --server-side --field-manager=opentofu --force-conflicts -f <file>.yaml`.
+
+## Adopting an existing AppProject
+
+Same as an ApplicationSet: add its name to `adopt_appprojects` and prove the real change with
+`kubectl diff --server-side --field-manager=opentofu --force-conflicts -f <file>.yaml` before applying.
