@@ -13,6 +13,7 @@ Argo CD installed and owned as a single `helm_release`.
 | `applicationsets` | ApplicationSet manifests (YAML) keyed by name: the root of the app-of-apps |
 | `adopt_applicationsets` | Names in `applicationsets` that already exist and are imported, not created; empty it after the first apply |
 | `appprojects` | AppProject manifests (YAML) keyed by name: what each Application may deploy |
+| `namespaces`, `namespace_pod_security` | Namespaces created for apps whose project allows no cluster-scoped kind (PSA `restricted` by default; `prevent_destroy`) |
 | `adopt_appprojects` | Names in `appprojects` that already exist (for example `default`) and are imported; empty it after the first apply |
 
 ## Rules
