@@ -99,13 +99,17 @@ variable "namespace_pod_security" {
 variable "project_guard" {
   description = <<-EOT
     Admission policy that ties the project of an Application to the parent that rendered it: an Application whose
-    Argo CD tracking id starts with "<parent_prefix><x>" must use the project "<project_prefix><x>". null disables it.
-    enforce = false only audits and warns.
+    Argo CD tracking id starts with "<parent_prefix><x>" must use the project "<project_prefix><x>", may not itself be
+    named with parent_prefix, and may not land on a reserved project. null disables it. enforce = false only audits
+    and warns.
   EOT
   type = object({
     parent_prefix  = string
     project_prefix = string
     enforce        = optional(bool, true)
+    # Projects a guarded Application may never use, even when its owner's name maps to them (for example the
+    # parents' own project, which allows creating Applications).
+    reserved_projects = optional(list(string), [])
   })
   default = null
 

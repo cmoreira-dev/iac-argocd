@@ -31,12 +31,34 @@ resource "kubernetes_manifest" "project_guard_policy" {
           name       = "owner"
           expression = "has(object.metadata.annotations) && 'argocd.argoproj.io/tracking-id' in object.metadata.annotations ? object.metadata.annotations['argocd.argoproj.io/tracking-id'].split(':')[0] : ''"
         },
+        {
+          name       = "guarded"
+          expression = "variables.owner.startsWith('${local.guard.parent_prefix}')"
+        },
+        {
+          name       = "project"
+          expression = "'${local.guard.project_prefix}' + variables.owner.substring(${length(local.guard.parent_prefix)})"
+        },
       ]
-      validations = [{
-        expression        = "!variables.owner.startsWith('${local.guard.parent_prefix}') || object.spec.project == '${local.guard.project_prefix}' + variables.owner.substring(${length(local.guard.parent_prefix)})"
-        messageExpression = "'Applications rendered by ' + variables.owner + ' must use the project ${local.guard.project_prefix}' + variables.owner.substring(${length(local.guard.parent_prefix)})"
-        reason            = "Forbidden"
-      }]
+      validations = [
+        {
+          expression        = "!variables.guarded || object.spec.project == variables.project"
+          messageExpression = "'Applications rendered by ' + variables.owner + ' must use the project ' + variables.project"
+          reason            = "Forbidden"
+        },
+        {
+          # A child named like a parent would own (and so choose the project of) another parent's objects.
+          expression        = "!variables.guarded || !object.metadata.name.startsWith('${local.guard.parent_prefix}')"
+          messageExpression = "'Applications rendered by ' + variables.owner + ' may not be named with the parent prefix ${local.guard.parent_prefix}'"
+          reason            = "Forbidden"
+        },
+        {
+          # Projects that allow creating Applications (the parents' own project) must never be reachable this way.
+          expression        = "!variables.guarded || !(variables.project in ${jsonencode(local.guard.reserved_projects)})"
+          messageExpression = "'The project ' + variables.project + ' is reserved and cannot be used by Applications rendered by ' + variables.owner"
+          reason            = "Forbidden"
+        },
+      ]
     }
   }
 
