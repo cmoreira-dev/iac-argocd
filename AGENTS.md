@@ -1,6 +1,6 @@
 # iac-argocd: Argo CD as a Helm release, with its ApplicationSets, AppProjects and admission guard
 
-Reusable OpenTofu/Terraform module that installs and owns Argo CD as one `helm_release`, plus the root ApplicationSets (the app-of-apps), the AppProjects that limit what each Application may deploy, the namespaces of restricted apps, and `project_guard`, a ValidatingAdmissionPolicy that ties an Application to the project of its parent.
+Reusable OpenTofu/Terraform module that installs and owns Argo CD as one `helm_release`, plus the root ApplicationSets (the app-of-apps), the AppProjects that limit what each Application may deploy, and `project_guard`, a ValidatingAdmissionPolicy that ties an Application to the project of its parent.
 
 This repo is PUBLIC: no IPs, hostnames, domains, account or client ids, node names, secret paths or private repo
 names in code, docs or commits. Environment values live in the consumer's Terragrunt inputs, never here.

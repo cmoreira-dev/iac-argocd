@@ -79,23 +79,6 @@ variable "adopt_appprojects" {
   default     = []
 }
 
-variable "namespaces" {
-  description = "Namespaces to create for apps whose AppProject allows no cluster-scoped kind. Never destroyed by a plan."
-  type        = set(string)
-  default     = []
-}
-
-variable "namespace_pod_security" {
-  description = "Pod Security Admission level enforced on the namespaces in var.namespaces."
-  type        = string
-  default     = "restricted"
-
-  validation {
-    condition     = contains(["privileged", "baseline", "restricted"], var.namespace_pod_security)
-    error_message = "Must be privileged, baseline or restricted."
-  }
-}
-
 variable "project_guard" {
   description = <<-EOT
     Admission policy that ties the project of an Application to the parent that rendered it: an Application whose
