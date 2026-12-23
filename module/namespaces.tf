@@ -1,18 +1,11 @@
-# Namespaces of the apps whose AppProject allows no cluster-scoped kind: the app cannot create its own
-# namespace (CreateNamespace needs Namespace in the project's whitelist, which would let it edit any namespace),
-# so the namespace is created here, next to its project.
-resource "kubernetes_namespace_v1" "app" {
-  for_each = var.namespaces
-
-  metadata {
-    name = each.key
-    labels = {
-      "pod-security.kubernetes.io/enforce" = var.namespace_pod_security
-    }
-  }
+# Namespaces of app.* repos are no longer created here: each app's Applications create their own namespace
+# (CreateNamespace=true), allowed by `Namespace` in the app-* AppProjects (accepted risk, see
+# cmoreira-dev/.github docs/adr/0002-argo-cd-creates-app-namespaces.md). Up to v0.6.0 this module created them
+# with prevent_destroy; this block drops them from the state WITHOUT deleting them from the cluster.
+removed {
+  from = kubernetes_namespace_v1.app
 
   lifecycle {
-    # Deleting a namespace deletes everything in it: removing an entry must be a deliberate, separate change.
-    prevent_destroy = true
+    destroy = false
   }
 }
